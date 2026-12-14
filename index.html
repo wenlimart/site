@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wenlimart</title>
+<meta name="color-scheme" content="light dark">
+<!-- The page carries its own languages, so the browser must not offer to
+     translate it -- its translation rewrites the company's own name. -->
+<meta name="google" content="notranslate">
+<style>
+  :root{
+    --bg:#ffffff; --fg:#2a2d33; --mut:#80868f; --line:#dcdee2; --hov:#f4f5f6;
+    --sh:0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.06);
+    --shh:0 1px 2px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101114; --fg:#e8e9ec; --mut:#878c95; --line:#2c3036; --hov:#191b1f;
+      --sh:0 1px 2px rgba(0,0,0,.5), 0 6px 20px rgba(0,0,0,.45);
+      --shh:0 1px 2px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+    display:flex; flex-direction:column; min-height:100svh;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{display:flex; justify-content:flex-end; padding:16px 20px 0}
+  .pick{position:relative}
+  .pick select{
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    background:none; border:0; color:var(--mut);
+    font:inherit; font-size:13px; letter-spacing:.02em;
+    padding:4px 18px 4px 6px; border-radius:6px;
+  }
+  .pick select:hover{color:var(--fg)}
+  .pick select:focus-visible{outline:2px solid var(--fg); outline-offset:1px}
+  .pick::after{
+    content:"\25BE"; position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    pointer-events:none; color:var(--mut); font-size:10px;
+  }
+  main{flex:1; display:flex; align-items:center; justify-content:center; padding:24px 20px 32px}
+  .view{display:none; width:100%}
+  .view.on{display:block}
+
+  /* ---- page 1 ---- */
+  .door{display:flex; justify-content:center}
+  .plate{
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    background:var(--bg); color:var(--fg);
+    border:1px solid var(--line); border-radius:18px; box-shadow:var(--sh);
+    padding:clamp(28px,7vw,52px) clamp(34px,9vw,76px);
+    transition:background .18s ease, box-shadow .18s ease, transform .12s ease;
+  }
+  .plate:hover{background:var(--hov); box-shadow:var(--shh)}
+  .plate:active{transform:translateY(1px); box-shadow:var(--sh)}
+  .plate:focus-visible{outline:2px solid var(--fg); outline-offset:4px}
+  #name{
+    display:block; font-size:clamp(28px,7.4vw,52px); line-height:1.05; white-space:nowrap;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-weight:400; letter-spacing:-.005em;
+  }
+
+  /* ---- page 2 ---- */
+  .sheet{max-width:560px; margin:0 auto}
+  .crumb{
+    background:none; border:0; padding:0; cursor:pointer;
+    color:var(--mut); font:inherit; font-size:14px; letter-spacing:.02em;
+    margin-bottom:28px;
+  }
+  .crumb:hover{color:var(--fg)}
+  h1{font-size:19px; font-weight:500; margin:0 0 22px; letter-spacing:.01em}
+  label{display:block; font-size:13px; color:var(--mut); margin:0 0 7px; letter-spacing:.02em}
+  textarea,input{
+    width:100%; background:var(--bg); color:var(--fg);
+    border:1px solid var(--line); border-radius:10px;
+    padding:12px 13px; font:inherit; font-size:16px;
+    transition:border-color .15s ease;
+  }
+  textarea{min-height:150px; resize:vertical; line-height:1.6}
+  textarea:focus,input:focus{outline:none; border-color:var(--fg)}
+  .field{margin-bottom:18px}
+  .err{color:var(--fg); font-size:13px; margin-top:7px; display:none}
+  .err.on{display:block}
+  .err::before{content:"— "}
+  #send{
+    appearance:none; cursor:pointer; width:100%;
+    background:var(--fg); color:var(--bg);
+    border:1px solid var(--fg); border-radius:10px;
+    padding:13px 20px; font:inherit; font-size:15px; letter-spacing:.03em;
+    transition:opacity .15s ease;
+  }
+  #send:hover{opacity:.84}
+  #send:disabled{opacity:.4; cursor:default}
+  #done{font-size:16px; line-height:1.8; padding:14px 0}
+
+  /* ---- foot ---- */
+  footer{
+    display:flex; gap:18px; align-items:center; justify-content:center; flex-wrap:wrap;
+    padding:22px 20px 30px; font-size:12.5px; color:var(--mut);
+  }
+  footer a{color:var(--mut); text-decoration:none; border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--fg)}
+  .langs{display:flex; gap:12px}
+  .langs button{
+    background:none; border:0; padding:0; cursor:pointer;
+    color:var(--mut); font:inherit; font-size:12.5px;
+  }
+  .langs button:hover{color:var(--fg)}
+  .langs button[aria-current="true"]{color:var(--fg)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="pick">
+    <select id="lang" translate="no" class="notranslate" aria-label="Language">
+      <option value="ja">日本語</option>
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+      <option value="ko">한국어</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <section class="view on" id="v1">
+    <div class="door">
+      <button class="plate" id="enter"><span id="name" translate="no" class="notranslate">Wenlimart</span></button>
+    </div>
+  </section>
+
+  <section class="view" id="v2">
+    <div class="sheet">
+      <button class="crumb" id="back"></button>
+      <h1 id="ask"></h1>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="msg" id="lmsg"></label>
+          <textarea id="msg"></textarea>
+          <p class="err" id="emsg"></p>
+        </div>
+        <div class="field">
+          <label for="mail" id="lmail"></label>
+          <input id="mail" type="email" autocomplete="email" inputmode="email">
+          <p class="err" id="email"></p>
+        </div>
+        <!-- Cloudflare Turnstile goes here once the Worker is live:
+             <div class="cf-turnstile" data-sitekey="..."></div> -->
+        <button type="submit" id="send"></button>
+      </form>
+
+      <p id="done" hidden></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a id="reg" href="https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=4040003016977" target="_blank" rel="noopener"></a>
+</footer>
+
+<script>
+// ---- where the form goes -------------------------------------------------
+// Empty = no server yet, so the form opens the visitor's own mail app.
+// Put the Cloudflare Worker URL here and it posts directly instead.
+var ENDPOINT = "";
+var TO = ["info", "wenlimart.com"].join("@");
+
+// ---- words ---------------------------------------------------------------
+var T = {
+  en: { ask:"Tell us what you need.", msg:"Your message", mail:"Email address",
+        send:"Send", back:"Back", reg:"Corporate registry",
+        e1:"Please write your message.", e2:"Please check your email address.",
+        ok:"Thank you. We will be in touch.",
+        mailto:"Your mail app is open. Please send the message from there." },
+  ja: { ask:"ご用件をお話しください。", msg:"ご用件", mail:"メールアドレス",
+        send:"送信", back:"戻る", reg:"法人情報",
+        e1:"ご用件を入力してください。", e2:"メールアドレスをご確認ください。",
+        ok:"ありがとうございます。担当者よりご連絡します。",
+        mailto:"メールソフトが開きました。そちらから送信してください。" },
+  zh: { ask:"请告诉我们您的需求。", msg:"您的留言", mail:"电子邮箱",
+        send:"发送", back:"返回", reg:"法人信息",
+        e1:"请输入您的留言。", e2:"请确认您的电子邮箱。",
+        ok:"感谢您的留言。我们会尽快与您联系。",
+        mailto:"已打开您的邮件应用，请从那里发送。" },
+  ko: { ask:"용건을 말씀해 주세요.", msg:"용건", mail:"이메일 주소",
+        send:"보내기", back:"뒤로", reg:"법인 정보",
+        e1:"용건을 입력해 주세요.", e2:"이메일 주소를 확인해 주세요.",
+        ok:"감사합니다. 담당자가 연락드리겠습니다.",
+        mailto:"메일 앱이 열렸습니다. 그곳에서 보내 주세요." }
+};
+// Japanese is the default. On a first visit we follow the visitor's own
+// language when we speak it, so the browser has no reason to offer a
+// translation -- and no chance to rewrite the company's name.
+var lang = "ja";
+try {
+  var v = localStorage.getItem("wm-lang");
+  if (T[v]) {
+    lang = v;
+  } else {
+    var n = (navigator.language || "").slice(0, 2).toLowerCase();
+    if (T[n]) lang = n;
+  }
+} catch (e) {}
+
+function paint(){
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('ask').textContent   = t.ask;
+  document.getElementById('lmsg').textContent  = t.msg;
+  document.getElementById('lmail').textContent = t.mail;
+  document.getElementById('send').textContent  = t.send;
+  document.getElementById('back').textContent  = "← " + t.back;
+  document.getElementById('reg').textContent   = t.reg;
+  document.getElementById('emsg').textContent  = t.e1;
+  document.getElementById('email').textContent = t.e2;
+  document.getElementById('lang').value = lang;
+}
+document.getElementById('lang').addEventListener('change', function(ev){
+  lang = ev.target.value;
+  try { localStorage.setItem("wm-lang", lang); } catch (e) {}
+  paint();
+});
+paint();
+
+// ---- the two views -------------------------------------------------------
+function show(n){
+  document.getElementById('v1').classList.toggle('on', n === 1);
+  document.getElementById('v2').classList.toggle('on', n === 2);
+  if (n === 2) setTimeout(function(){ document.getElementById('msg').focus(); }, 40);
+}
+document.getElementById('enter').addEventListener('click', function(){
+  location.hash = 'contact';
+});
+document.getElementById('back').addEventListener('click', function(){
+  location.hash = '';
+});
+function route(){ show(location.hash === '#contact' ? 2 : 1); }
+window.addEventListener('hashchange', route);
+route();
+
+// ---- the bell ------------------------------------------------------------
+document.getElementById('form').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var t    = T[lang];
+  var msg  = document.getElementById('msg').value.trim();
+  var mail = document.getElementById('mail').value.trim();
+  var bad1 = msg.length === 0;
+  var bad2 = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+  document.getElementById('emsg').classList.toggle('on', bad1);
+  document.getElementById('email').classList.toggle('on', bad2);
+  if (bad1 || bad2) return;
+
+  var btn = document.getElementById('send');
+  btn.disabled = true;
+
+  function finish(words){
+    document.getElementById('form').hidden = true;
+    var d = document.getElementById('done');
+    d.textContent = words;
+    d.hidden = false;
+  }
+
+  if (!ENDPOINT){
+    location.href = "mailto:" + TO
+      + "?subject=" + encodeURIComponent("Wenlimart")
+      + "&body="    + encodeURIComponent(msg + "\n\n" + mail);
+    finish(t.mailto);
+    return;
+  }
+
+  fetch(ENDPOINT, {
+    method:  "POST",
+    headers: { "Content-Type": "application/json" },
+    body:    JSON.stringify({ message: msg, email: mail, lang: lang })
+  }).then(function(r){
+    if (!r.ok) throw new Error(r.status);
+    finish(t.ok);
+  }).catch(function(){
+    location.href = "mailto:" + TO
+      + "?subject=" + encodeURIComponent("Wenlimart")
+      + "&body="    + encodeURIComponent(msg + "\n\n" + mail);
+    finish(t.mailto);
+  });
+});
+</script>
+</body>
+</html>
